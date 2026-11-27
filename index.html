@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="nl">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="google-oauth-client-id" content="129914333905-ohp9nhk76i67u7sch1stbs6tm2f62n5r.apps.googleusercontent.com">
+	<title>Leerlingenportaal</title>
+	<link rel="icon" type="image/png" href="favicon.png">
+	<style>
+		:root { --brand-light:#6B94F4; --brand-mid:#4359AA; --brand-deep:#1E2265; --accent:var(--brand-mid); --accent-strong:var(--brand-deep); --accent-gradient:linear-gradient(125deg,var(--brand-mid) 0%,var(--brand-deep) 100%); --accent-soft:#edf1ff; --ink:#242943; --paper:#fff; --bg:#f4f6fb; --muted:#626a83; --border:#d4d9e8; }
+		body.dark { --accent:#A9BCFF; --accent-strong:#91A9F6; --accent-gradient:linear-gradient(125deg,#4359AA 0%,#1E2265 100%); --accent-soft:rgba(107,148,244,.14); --ink:#f3f5ff; --paper:#25283a; --bg:#171927; --muted:#b4bad0; --border:#454b65; }
+		* { box-sizing:border-box; }
+		body { display:flex; flex-direction:column; margin:0; min-height:100vh; font-family:Arial, sans-serif; color:var(--ink); background:var(--bg); }
+		header { position:relative; display:flex; align-items:center; justify-content:center; min-height:64px; background:var(--accent-gradient); color:white; padding:10px 20px; border-bottom:4px solid var(--brand-deep); }
+		button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid var(--brand-light); outline-offset:2px; }
+		.header-welcome { display:flex; align-items:baseline; justify-content:center; gap:12px; width:calc(100% - 160px); min-width:0; }
+		.header-welcome h2 { margin:0; font-size:1.5rem; }
+		.header-welcome p { margin:0; color:#ffffffc7; }
+		.brand-logo { position:absolute; top:10px; left:20px; width:42px; height:42px; border:1px solid #ffffff66; border-radius:10px; object-fit:cover; }
+		.settings-wrapper { position:absolute; top:10px; right:20px; display:flex; align-items:center; gap:10px; }
+		.settings-button, .support-button { width:42px; height:42px; border:1px solid #ffffff66; border-radius:10px; background:#ffffff1a; color:white; font-size:1.4rem; cursor:pointer; display:grid; place-items:center; text-decoration:none; }
+		.settings-button:hover, .support-button:hover { background:#ffffff2b; }
+		.support-button { font-size:1.2rem; }
+		.settings-menu { position:absolute; right:0; top:52px; min-width:220px; max-height:calc(100vh - 80px); display:flex; flex-direction:column; color:var(--ink); background:var(--paper); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 30px rgba(0,0,0,.18); overflow-y:auto; z-index:20; }
+		.settings-menu[hidden] { display:none; }
+		.menu-item { border:0; background:transparent; color:var(--ink); text-align:left; padding:12px 14px; font:inherit; cursor:pointer; border-bottom:1px solid var(--border); }
+		.menu-item:last-child { border-bottom:0; }
+		.menu-item:hover { background:var(--accent-soft); }
+		.name-menu-form { padding:12px 14px; border-bottom:1px solid var(--border); }
+		.name-menu-form > label { margin:0 0 6px; }
+		.name-menu-form input { margin:7px 0 8px; }
+		.name-menu-form .add { width:100%; padding:9px 12px; }
+		.language-setting { display:block; margin:0; padding:12px 14px; border-bottom:1px solid var(--border); font-weight:bold; }
+		.language-setting select { display:block; width:100%; margin-top:7px; padding:8px; border:1px solid var(--border); border-radius:8px; font:inherit; color:var(--ink); background:var(--paper); }
+		.google-sync { padding:12px 14px; border-bottom:1px solid var(--border); }
+		.google-sync strong { display:block; margin-bottom:5px; }
+		.google-sync p { margin:0 0 9px; color:var(--muted); font-size:.85rem; line-height:1.4; }
+		.google-sync button { width:100%; padding:9px 12px; }
+		.google-sync button:disabled { cursor:wait; opacity:.65; }
+		main { flex:1; width:min(1080px, calc(100% - 32px)); margin:32px auto 70px; }
+		.privacy-page { width:min(920px, calc(100% - 32px)); margin:32px auto 70px; }
+		.privacy-card { padding:clamp(22px,4vw,48px); border-radius:16px; background:var(--paper); box-shadow:0 5px 20px rgba(30,34,101,.1); }
+		.privacy-header { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:22px; }
+		.privacy-header h1 { margin:0; color:var(--ink); font-size:clamp(1.8rem,4vw,2.4rem); }
+		.privacy-back { flex:0 0 auto; white-space:nowrap; }
+		.privacy-content { max-width:78ch; line-height:1.7; }
+		.privacy-meta { margin:0 0 22px; color:var(--muted); font-size:.9rem; }
+		.privacy-section { margin-top:22px; padding-top:22px; border-top:1px solid var(--border); }
+		.privacy-section h2 { margin:0 0 12px; color:var(--accent); font-size:1.25rem; }
+		.privacy-section p { margin:0 0 12px; }
+		.privacy-section ul { margin:0; padding-left:1.35rem; }
+		.privacy-section li+li { margin-top:9px; }
+		.privacy-content a { color:var(--accent); overflow-wrap:anywhere; text-underline-offset:3px; }
+		.privacy-table-wrap { margin:16px 0; overflow-x:auto; }
+		.privacy-table { width:100%; min-width:620px; border-collapse:collapse; color:var(--ink); }
+		.privacy-table th, .privacy-table td { padding:11px 12px; border:1px solid var(--border); text-align:left; vertical-align:top; }
+		.privacy-table th { background:var(--accent-soft); }
+		.policy-language[hidden] { display:none; }
+		.toolbar { display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; }
+		.toolbar-actions { display:flex; gap:10px; flex-wrap:wrap; }
+		.library-tools { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:22px; }
+		.library-search-form { flex:1 1 340px; min-width:220px; margin:0; padding:0; }
+		.search { width:100%; max-width:none; min-width:0; border-radius:10px; }
+		.search-hint { display:block; margin-top:6px; color:var(--muted); font-size:.85rem; }
+		.filters { display:flex; gap:8px; flex-wrap:wrap; flex:1 1 100%; }
+		.filter { border:1px solid var(--border); border-radius:10px; padding:8px 14px; background:var(--paper); color:var(--ink); cursor:pointer; }
+		.filter[aria-pressed="true"], .filter:hover { background:var(--accent-gradient); color:white; border-color:var(--accent-strong); }
+		h2 { margin:0; font-size:1.5rem; }
+		.add { background:var(--accent-gradient); color:white; border:0; border-radius:10px; padding:12px 18px; font-weight:bold; cursor:pointer; }
+		.secondary { background:var(--paper); color:var(--ink); border:1px solid var(--border); border-radius:10px; }
+		.add:hover, .open:hover { filter:brightness(.94); }
+		.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:20px; }
+		.card { background:var(--paper); border-top:4px solid var(--accent); border-radius:12px; padding:22px; min-height:150px; box-shadow:0 5px 14px #2c24401b; position:relative; cursor:grab; }
+		.card.dragging { opacity:.45; cursor:grabbing; }
+		.card h3 { display:flex; align-items:center; gap:7px; margin:0 0 14px; font-size:1.2rem; }
+		.card-category { display:inline-block; margin-bottom:12px; color:var(--accent); font-size:.75rem; font-weight:bold; text-transform:uppercase; letter-spacing:.04em; }
+		.site-icon { width:22px; height:22px; object-fit:contain; flex:0 0 22px; border-radius:5px; }
+		.card p { color:var(--muted); font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0 0 20px; }
+		.open { display:inline-block; background:var(--accent-gradient); color:white; padding:9px 14px; border-radius:10px; text-decoration:none; font-weight:bold; font-size:.9rem; }
+		.remove { position:absolute; top:12px; right:14px; border:0; background:none; color:#999; cursor:pointer; font-size:1.1rem; }
+		.remove:hover { color:var(--accent); }
+		dialog { border:0; border-radius:12px; padding:0; width:min(430px,calc(100% - 32px)); color:var(--ink); background:var(--paper); box-shadow:0 15px 50px #0005; }
+		body.dark dialog { color-scheme:dark; }
+		dialog::backdrop { background:rgba(30,34,101,.62); }
+		form { padding:25px; } form h2 { margin-bottom:20px; color:var(--accent); }
+		label { display:block; font-weight:bold; margin:13px 0 6px; }
+		input { width:100%; padding:11px; border:1px solid var(--border); border-radius:10px; font:inherit; color:var(--ink); background:var(--paper); }
+		dialog select { width:100%; padding:11px; border:1px solid var(--border); border-radius:10px; font:inherit; color:var(--ink); background:var(--paper); }
+		.actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+		.cancel { border:1px solid var(--border); color:var(--ink); background:var(--paper); border-radius:10px; padding:10px 15px; cursor:pointer; }
+		.empty { grid-column:1/-1; padding:28px; text-align:center; color:var(--muted); background:var(--paper); border:1px dashed var(--border); border-radius:10px; }
+		footer { text-align:center; border-top:1px solid var(--border); padding:20px; color:var(--muted); font-size:.85rem; }
+		.name-form { display:flex; gap:8px; min-width:260px; }
+		.name-form input { min-width:0; }
+		@media (max-width:760px) { header { align-items:flex-end; padding:58px 12px 12px; } .header-welcome { width:100%; flex-wrap:wrap; gap:4px 10px; text-align:center; } .header-welcome h2 { font-size:1.35rem; } .header-welcome p { font-size:.9rem; } .brand-logo { left:12px; } .settings-wrapper { right:12px; } }
+		@media (max-width:600px) { .privacy-page { margin:20px auto 48px; } .privacy-header { flex-direction:column; gap:14px; } .privacy-back { width:100%; } .privacy-card { padding:22px 18px; } }
+	</style>
+</head>
+<body>
+	<header>
+		<img class="brand-logo" src="favicon.png" alt="Leerlingenportaal">
+		<div class="header-welcome" aria-labelledby="welcomeTitle">
+			<h2 id="welcomeTitle">Goedemorgen!</h2>
+			<p id="dateText"></p>
+		</div>
+		<div class="settings-wrapper">
+			<a class="support-button" id="supportLink" href="https://discord.gg/34AFEve3kr" target="_blank" rel="noopener noreferrer" aria-label="Support Discord">💬</a>
+			<button class="settings-button" id="settingsButton" type="button" aria-label="Instellingen openen" aria-expanded="false" aria-controls="settingsMenu">⚙</button>
+			<div class="settings-menu" id="settingsMenu" hidden>
+				<form class="name-menu-form" id="nameForm"><label id="nameLabel" for="studentName">Naam instellen</label><input id="studentName" maxlength="28" placeholder="Jouw naam" aria-label="Jouw naam"><button class="add" id="saveName" type="submit">Opslaan</button></form>
+				<label class="language-setting" for="languageSelect"><span id="languageLabel">Taal</span><select id="languageSelect"><option value="nl">Nederlands</option><option value="en">English</option></select></label>
+				<button class="menu-item" id="privacyButton" type="button">Privacyverklaring</button>
+				<div class="google-sync"><strong id="googleSyncTitle">Google Drive</strong><p id="googleSyncStatus" role="status" aria-live="polite"></p><button class="add" id="googleSyncButton" type="button">Google verbinden</button></div>
+				<button class="menu-item" id="themeToggle" type="button" aria-pressed="false">☾ Donkere modus</button>
+				<button class="menu-item" id="exportButton" type="button">Export instellingen</button>
+				<button class="menu-item" id="importButton" type="button">Import instellingen</button>
+			</div>
+		</div>
+	</header>
+	<main id="appMain">
+		<input id="importInput" type="file" accept="application/json,.json" hidden>
+		<div class="library-tools">
+			<form class="library-search-form" action="https://www.google.com/search" method="get" target="_blank" rel="noopener">
+				<input class="search" id="searchInput" name="q" type="search" placeholder="Zoeken..." aria-label="Zoek in je links of op Google">
+			</form>
+			<div class="toolbar-actions">
+				<button class="add" id="addButton" type="button">+ Website toevoegen</button>
+			</div>
+			<div class="filters" id="filters" aria-label="Categorieën"></div>
+		</div>
+		<section class="grid" id="links" aria-live="polite"></section>
+	</main>
+	<main id="privacyPage" class="privacy-page" hidden>
+		<article class="privacy-card">
+			<div class="privacy-header">
+				<h1 id="privacyPageTitle">Privacyverklaring</h1>
+				<button class="secondary cancel privacy-back" id="privacyBackButton" type="button">← <span id="privacyBackLabel">Terug naar startpagina</span></button>
+			</div>
+			<div class="privacy-content policy-language" data-policy-language="nl" lang="nl">
+				<p class="privacy-meta"><time datetime="2026-11-26">26 november 2026</time> · Website: <a href="https://leerlingenportaal.github.io/start" target="_blank" rel="noopener noreferrer">leerlingenportaal.github.io/start</a></p>
+				<section class="privacy-section">
+					<h2>1. Inleiding</h2>
+					<ul>
+						<li>Leerlingenportaal (beschikbaar via <a href="https://leerlingenportaal.github.io/start" target="_blank" rel="noopener noreferrer">https://leerlingenportaal.github.io/start</a>) is een lichtgewicht, gepersonaliseerde startpagina voor scholieren en studenten.</li>
+						<li>Privacy staat centraal: Leerlingenportaal verzamelt, verkoopt of deelt geen persoonsgegevens op eigen servers. De applicatie draait volledig lokaal in je webbrowser en wordt gehost als statische website via GitHub Pages. Als je Google Drive-synchronisatie inschakelt, wordt je back-up rechtstreeks in je eigen Google Drive opgeslagen.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>2. Welke gegevens worden verwerkt en waar worden ze opgeslagen?</h2>
+					<div class="privacy-table-wrap">
+						<table class="privacy-table">
+							<thead><tr><th>Gegevenstype</th><th>Doel</th><th>Opslaglocatie</th></tr></thead>
+							<tbody>
+								<tr><td>Opgeslagen weblinks (naam, URL, categorie)</td><td>Om je persoonlijke startpagina weer te geven en te ordenen</td><td>Lokaal in je browser (IndexedDB en localStorage); optioneel in de verborgen app-map van je Google Drive</td></tr>
+								<tr><td>Eerder opgeslagen planningstaken (omschrijving, deadline, status)</td><td>Bewaard om bestaande gegevens te behouden; de planner is niet meer beschikbaar in de huidige interface</td><td>Lokaal in je browser (localStorage); mogelijk ook in een bestaande Google Drive-back-up</td></tr>
+								<tr><td>Voorkeuren en profiel (weergavenaam, taalvoorkeur NL/EN, licht/donker thema)</td><td>Om de interface op jou af te stemmen</td><td>Lokaal in je browser (localStorage); optioneel opgenomen in de Google Drive-back-up</td></tr>
+								<tr><td>Synchronisatie-metadata (tijdstempels van wijzigingen)</td><td>Om conflicten bij Google Drive-synchronisatie te voorkomen</td><td>Lokaal in je browser (localStorage)</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+				<section class="privacy-section">
+					<h2>3. Optionele Google Drive-synchronisatie</h2>
+					<ul>
+						<li><strong>Vrijwillige koppeling:</strong> Je kunt ervoor kiezen om je instellingen en links te synchroniseren met je eigen Google-account via Google OAuth 2.0. Planningstaken uit eerdere versies kunnen in bestaande back-ups behouden blijven.</li>
+						<li><strong>Gebruikte toestemming (scope):</strong> Leerlingenportaal vraagt uitsluitend toegang tot de verborgen app-map in je eigen Google Drive (<a href="https://www.googleapis.com/auth/drive.appdata" target="_blank" rel="noopener noreferrer"><code>drive.appdata</code></a>). De app leest en werkt alleen het eigen back-upbestand <code>leerlingenportaal-backup.json</code> bij en heeft geen toegang tot je overige Drive-bestanden.</li>
+						<li><strong>Sessiegebonden toegang:</strong> Het OAuth-toegangstoken blijft tijdelijk in het werkgeheugen van je huidige browsersessie. Het wordt via HTTPS rechtstreeks naar Google gestuurd voor authenticatie en Drive-verzoeken, en niet naar een server van Leerlingenportaal.</li>
+						<li><strong>Verbinding verbreken:</strong> Je kunt synchronisatie op elk moment verbreken via Instellingen &gt; Google Drive &gt; Verbinding verbreken, of de toegang intrekken via je <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google-accountinstellingen</a>. Verbreken stopt toekomstige synchronisatie, maar verwijdert de bestaande Drive-back-up niet.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>4. Externe diensten en verzoeken van derden</h2>
+					<ul>
+						<li><strong>GitHub Pages:</strong> De website wordt gehost via GitHub Pages. Bij het laden van de pagina kan GitHub standaard technische verbindingsgegevens (zoals je IP-adres) verwerken volgens het <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">privacybeleid van GitHub</a>.</li>
+						<li><strong>Google Identity Services:</strong> Wanneer je Google Drive-synchronisatie inschakelt, wordt het authenticatiescript van Google (<code>accounts.google.com/gsi/client</code>) geladen.</li>
+						<li><strong>Website-iconen (favicons):</strong> Voor iconen bij je opgeslagen links vraagt je browser het domeinicoon op via de Google Favicon-service. Hierbij wordt de domeinnaam van de opgeslagen link meegestuurd.</li>
+						<li><strong>Zoekopdrachten en externe links:</strong> Wanneer je de zoekbalk gebruikt (inclusief snelkoppelingen zoals <code>/g</code>, <code>/w</code>, <code>/yt</code> en <code>/m</code>) of op de Discord-supportknop klikt, verlaat je Leerlingenportaal en gelden de privacyvoorwaarden van de betreffende dienst, zoals Google, Wikipedia, YouTube of Discord.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>5. Cookies en tracking</h2>
+					<ul>
+						<li>Leerlingenportaal gebruikt geen advertentiecookies, analytics-trackers of profilering. Google Identity Services kan cookies gebruiken voor het aanmelden; daarvoor geldt het privacybeleid van Google.</li>
+						<li>De applicatie gebruikt lokale browseropslag (localStorage en IndexedDB) om je startpagina te laten werken en je gegevens op te slaan.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>6. Gegevensbeheer, export en verwijdering</h2>
+					<ul>
+						<li><strong>Controle:</strong> Je gegevens staan op je eigen apparaat en, als je synchronisatie inschakelt, eventueel in de verborgen app-map van je eigen Google Drive.</li>
+						<li><strong>Exporteren en importeren:</strong> Via Instellingen kun je je links en voorkeuren op elk moment exporteren als JSON-bestand (<code>leerlingenportaal-instellingen.json</code>).</li>
+						<li><strong>Verwijderen:</strong> Je kunt lokale gegevens wissen door de browser- of sitegegevens voor <code>leerlingenportaal.github.io</code> te verwijderen. Verbinding verbreken stopt toekomstige synchronisatie maar verwijdert de Drive-back-up niet; de huidige versie biedt geen aparte knop om die back-up te verwijderen. Je kunt de app-toegang intrekken via je <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google-accountinstellingen</a>.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>7. Contact en ondersteuning</h2>
+					<p>Voor vragen, feedback of ondersteuning kun je terecht via de officiële <a href="https://discord.gg/34AFEve3kr" target="_blank" rel="noopener noreferrer">Discord-supportserver</a>, ook bereikbaar via het chat-icoon rechtsboven in de applicatie.</p>
+				</section>
+			</div>
+			<div class="privacy-content policy-language" data-policy-language="en" lang="en" hidden>
+				<p class="privacy-meta"><time datetime="2026-11-26">26 November 2026</time> · Website: <a href="https://leerlingenportaal.github.io/start" target="_blank" rel="noopener noreferrer">leerlingenportaal.github.io/start</a></p>
+				<section class="privacy-section">
+					<h2>1. Introduction</h2>
+					<ul>
+						<li>Leerlingenportaal (available at <a href="https://leerlingenportaal.github.io/start" target="_blank" rel="noopener noreferrer">https://leerlingenportaal.github.io/start</a>) is a lightweight, personalized student startpage and productivity dashboard.</li>
+						<li>Privacy by design: Leerlingenportaal does not collect, sell, or share personal data on its own servers. The application runs client-side in your browser and is hosted as a static site via GitHub Pages. If you enable Google Drive sync, your backup is stored directly in your own Google Drive.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>2. What data is processed and where is it stored?</h2>
+					<div class="privacy-table-wrap">
+						<table class="privacy-table">
+							<thead><tr><th>Data type</th><th>Purpose</th><th>Storage location</th></tr></thead>
+							<tbody>
+								<tr><td>Saved web links (name, URL, category)</td><td>To display and organize your personal startpage</td><td>Locally in your browser (IndexedDB and localStorage); optionally in your private Google Drive app folder</td></tr>
+								<tr><td>Previously saved planner tasks (description, due date, status)</td><td>Retained to preserve existing data; the planner is no longer available in the current interface</td><td>Locally in your browser (localStorage); may also remain in an existing Google Drive backup</td></tr>
+								<tr><td>Preferences and profile (display name, language NL/EN, light/dark theme)</td><td>To personalize the interface</td><td>Locally in your browser (localStorage); optionally included in the Google Drive backup</td></tr>
+								<tr><td>Sync metadata (modification timestamps)</td><td>To resolve conflicts when Google Drive sync is enabled</td><td>Locally in your browser (localStorage)</td></tr>
+							</tbody>
+						</table>
+					</div>
+				</section>
+				<section class="privacy-section">
+					<h2>3. Optional Google Drive synchronization</h2>
+					<ul>
+						<li><strong>Optional connection:</strong> You may connect your Google Account via Google OAuth 2.0 to back up and synchronize your links and preferences across devices. Planner tasks saved in earlier versions may remain in existing backups.</li>
+						<li><strong>Requested permission (scope):</strong> Leerlingenportaal requests only access to its private application folder in your Google Drive (<a href="https://www.googleapis.com/auth/drive.appdata" target="_blank" rel="noopener noreferrer"><code>drive.appdata</code></a>). The app reads and updates only its own <code>leerlingenportaal-backup.json</code> file and cannot access your other Drive files.</li>
+						<li><strong>Session-only token handling:</strong> The OAuth access token is held temporarily in memory during your current browser session. It is sent directly to Google over HTTPS for authentication and Drive requests, and is not sent to a Leerlingenportaal-operated server.</li>
+						<li><strong>Disconnecting:</strong> You can stop synchronization at any time via Settings &gt; Google Drive &gt; Disconnect, or revoke access in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account settings</a>. Disconnecting stops future syncs but does not delete the existing Drive backup.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>4. Third-party services and external requests</h2>
+					<ul>
+						<li><strong>GitHub Pages:</strong> This static application is hosted on GitHub Pages. When the site loads, GitHub may process standard technical connection data (such as IP addresses) under its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Privacy Statement</a>.</li>
+						<li><strong>Google Identity Services:</strong> If you enable Google Drive sync, Google's authentication library (<code>accounts.google.com/gsi/client</code>) is loaded.</li>
+						<li><strong>Website icons (favicons):</strong> To display icons next to saved links, your browser requests domain favicons via Google's Favicon service, transmitting the hostname of each saved link.</li>
+						<li><strong>Search queries and external links:</strong> Using the search bar (including shortcuts such as <code>/g</code>, <code>/w</code>, <code>/yt</code>, and <code>/m</code>) or clicking the Discord support button takes you to an external service. Its privacy policy then applies, such as Google's, Wikipedia's, YouTube's, or Discord's.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>5. Cookies and tracking</h2>
+					<ul>
+						<li>Leerlingenportaal does not use advertising cookies, analytics, or behavioral tracking. Google Identity Services may use cookies for sign-in under Google's privacy policy.</li>
+						<li>The app uses local browser storage (localStorage and IndexedDB) to operate your startpage and save your data.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>6. Data control, export, and deletion</h2>
+					<ul>
+						<li><strong>Control:</strong> Your data resides on your device and, if you enable sync, optionally in your own Google Drive app folder.</li>
+						<li><strong>Export and import:</strong> You can export your links and preferences at any time as a JSON file (<code>leerlingenportaal-instellingen.json</code>) from Settings.</li>
+						<li><strong>Deletion:</strong> You can clear local data by removing browser/site data for <code>leerlingenportaal.github.io</code>. Disconnecting stops future sync but does not delete the Drive backup; this version has no separate button to delete that backup. You can revoke the app's access in your <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account settings</a>.</li>
+					</ul>
+				</section>
+				<section class="privacy-section">
+					<h2>7. Contact and support</h2>
+					<p>For questions, feedback, or support, visit the official <a href="https://discord.gg/34AFEve3kr" target="_blank" rel="noopener noreferrer">Discord support server</a>, also accessible from the chat icon in the top-right corner of the app.</p>
+				</section>
+			</div>
+		</article>
+	</main>
+	<footer><span id="footerText">Voeg je eigen handige links toe. Data wordt lokaal in deze browser op dit apparaat opgeslagen. Je kan ook data synchroniseren via de Google Drive. [Versie 2.1 - powered by </span><a href="https://docs.github.com/en/pages" target="_blank">GitHub Pages</a>]</footer>
+	<dialog id="linkDialog">
+		<form id="linkForm"><h2 id="dialogTitle">Website toevoegen</h2>
+			<label id="nameLabelDialog" for="name">Naam</label><input id="name" required maxlength="40" placeholder="Bijv. Noordhoff">
+			<label id="urlLabel" for="url">Weblink</label><input id="url" type="url" required placeholder="https://voorbeeld.nl">
+			<label id="categoryLabel" for="category">Categorie</label><select id="category"><option id="categorySubject" value="Vakken">Vakken</option><option id="categorySchedule" value="Rooster">Rooster</option><option id="categoryTools" value="Tools">Tools</option><option id="categoryPersonal" value="Persoonlijk">Persoonlijk</option><option id="categoryOther" value="Overig">Overig</option></select>
+			<div class="actions"><button type="button" class="cancel" id="cancel">Annuleren</button><button class="add" id="dialogSubmit">Toevoegen</button></div>
+		</form>
+	</dialog>
+	<script>
+		const defaults = [
+			{ name:'Magister', url:'https://panora.magister.net/magister/#/vandaag', category:'Rooster' },
+			{ name:'Zermelo', url:'https://panoralyceum.zportal.nl/', category:'Rooster' },
+			{ name:'Noordhoff', url:'https://apps.noordhoff.nl/my/nl/bookshelf', category:'Vakken' },
+			{ name:'Learnbeat', url:'https://inloggen.learnbeat.nl/users/home', category:'Vakken' }
+	
+		];
+		const storageKey = 'leerlingenportaal-links';
+		const themeKey = 'leerlingenportaal-theme';
+		const languageKey = 'leerlingenportaal-language';
+		const translations = {
+			nl: {
+				settingsAria: 'Instellingen openen', supportAria: 'Support Discord',
+				nameLabel: 'Naam instellen', namePlaceholder: 'Jouw naam', save: 'Opslaan', language: 'Taal', themeDark: '☾ Donkere modus', themeLight: '☀ Lichte modus',
+				driveTitle: 'Google Drive', driveNotConnected: 'Niet verbonden. Je gegevens blijven in deze browser.', driveNeedsReconnect: 'Verbind opnieuw om deze sessie met Drive te synchroniseren.',
+				driveConnected: 'Verbonden. Wijzigingen worden automatisch gesynchroniseerd; na herladen opnieuw verbinden.', driveSyncing: 'Synchroniseren met Google Drive…',
+				driveError: 'Synchronisatie mislukt: {error}', driveSetupMissing: 'Google OAuth is niet ingesteld. Configureer de client-ID in de paginametadata.',
+				driveConnect: 'Google verbinden', driveReconnect: 'Opnieuw verbinden', driveDisconnect: 'Verbinding verbreken',
+				privacyButton: 'Privacyverklaring', privacyBack: 'Terug naar startpagina', privacyTitle: 'Privacyverklaring',
+				add: 'Toevoegen', search: 'Zoeken...', searchAria: 'Zoek in je links of op Google',
+				addWebsite: '+ Website toevoegen', categoriesAria: 'Categorieën', footer: 'Voeg je eigen handige links toe. Data wordt lokaal in deze browser op dit apparaat opgeslagen. Je kan ook data synchroniseren via de Google Drive. [Versie 2.1 - powered by ',
+				dialogTitle: 'Website toevoegen', name: 'Naam', exampleName: 'Bijv. Noordhoff', webLink: 'Weblink', exampleUrl: 'https://voorbeeld.nl',
+				category: 'Categorie', cancel: 'Annuleren', subject: 'Vakken', schedule: 'Rooster', tools: 'Tools', personal: 'Persoonlijk', other: 'Overig',
+				all: 'Alle', remove: 'verwijderen', noLinks: 'Geen links gevonden.',
+				open: 'Openen ↗', greeting: 'Goedendag!', greetingNamed: 'Hoi, {name}!',
+				removeLink: 'Deze link verwijderen?', replaceSettings: 'De huidige weblinks vervangen door deze instellingen?',
+				invalidSettings: 'Dit instellingenbestand is ongeldig.'
+			},
+			en: {
+				settingsAria: 'Open settings', supportAria: 'Discord support',
+				nameLabel: 'Set name', namePlaceholder: 'Your name', save: 'Save', language: 'Language', themeDark: '☾ Dark mode', themeLight: '☀ Light mode',
+				export: 'Export settings', import: 'Import settings',
+				driveTitle: 'Google Drive', driveNotConnected: 'Not connected. Your data stays in this browser.', driveNeedsReconnect: 'Reconnect to sync with Drive in this session.',
+				driveConnected: 'Connected. Changes sync automatically; reconnect after reloading.', driveSyncing: 'Syncing with Google Drive…',
+				driveError: 'Sync failed: {error}', driveSetupMissing: 'Google OAuth is not configured. Set the client ID in the page metadata.',
+				driveConnect: 'Connect Google', driveReconnect: 'Reconnect', driveDisconnect: 'Disconnect',
+				privacyButton: 'Privacy Policy', privacyBack: 'Back to portal', privacyTitle: 'Privacy Policy',
+				add: 'Add', search: 'Search...', searchAria: 'Search your links or Google',
+				addWebsite: '+ Add website', categoriesAria: 'Categories', footer: 'Add your own useful links. Links are stored locally in this browser on this device. [Version 2.1 - powered by ',
+				dialogTitle: 'Add website', name: 'Name', exampleName: 'e.g. Noordhoff', webLink: 'Web link', exampleUrl: 'https://example.com',
+				category: 'Category', cancel: 'Cancel', subject: 'Subjects', schedule: 'Schedule', tools: 'Tools', personal: 'Personal', other: 'Other',
+				all: 'All', remove: 'remove', noLinks: 'No links found.',
+				open: 'Open ↗', greeting: 'Hello!', greetingNamed: 'Hello, {name}!',
+				removeLink: 'Remove this link?', replaceSettings: 'Replace the current web links with these settings?',
+				invalidSettings: 'This settings file is invalid.'
+			}
+		};
+		let language = localStorage.getItem(languageKey) === 'en' ? 'en' : 'nl';
+		const t = key => translations[language][key];
+		function categoryLabel(category) {
+			const keys = { 'Vakken':'subject', 'Rooster':'schedule', 'Tools':'tools', 'Persoonlijk':'personal', 'Overig':'other', 'Alle':'all' };
+			return keys[category] ? t(keys[category]) : category;
+		}
+		function setLanguage(nextLanguage) {
+			language = nextLanguage === 'en' ? 'en' : 'nl';
+			localStorage.setItem(languageKey, language);
+			document.documentElement.lang = language;
+			document.querySelector('#languageSelect').value = language;
+			const text = {
+				'#settingsButton':'settingsAria', '#supportLink':'supportAria',
+				'#nameLabel':'nameLabel', '#studentName':'namePlaceholder', '#saveName':'save', '#languageLabel':'language',
+				'#exportButton':'export', '#importButton':'import', '#privacyButton':'privacyButton', '#privacyPageTitle':'privacyTitle', '#privacyBackLabel':'privacyBack',
+				'#searchInput':'search', '#addButton':'addWebsite', '#filters':'categoriesAria',
+				'#footerText':'footer', '#dialogTitle':'dialogTitle', '#nameLabelDialog':'name', '#name':'exampleName',
+				'#urlLabel':'webLink', '#url':'exampleUrl', '#categoryLabel':'category', '#cancel':'cancel', '#dialogSubmit':'add', '#categorySubject':'subject',
+				'#categorySchedule':'schedule', '#categoryTools':'tools', '#categoryPersonal':'personal', '#categoryOther':'other'
+			};
+			Object.entries(text).forEach(([selector, key]) => {
+				const element = document.querySelector(selector);
+				if (!element) return;
+				if (['studentName', 'searchInput', 'name', 'url'].includes(element.id)) element.placeholder = t(key);
+				else if (['settingsButton', 'supportLink'].includes(element.id)) element.setAttribute('aria-label', t(key));
+				else if (element.id === 'filters') element.setAttribute('aria-label', t(key));
+				else element.textContent = t(key);
+			});
+			document.querySelector('#searchInput').setAttribute('aria-label', t('searchAria'));
+			document.querySelector('#studentName').setAttribute('aria-label', t('namePlaceholder'));
+			document.querySelector('#welcomeTitle').textContent = getGreeting();
+			document.querySelector('#dateText').textContent = new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(new Date());
+			setTheme(document.body.classList.contains('dark'));
+			if (links.length) render();
+			document.querySelectorAll('[data-policy-language]').forEach(section => { section.hidden = section.dataset.policyLanguage !== language; });
+			document.title = window.location.hash === '#privacy-policy' ? `${t('privacyTitle')} | Leerlingenportaal` : 'Leerlingenportaal';
+			updateGoogleSyncUi();
+		}
+		const databaseRequest = indexedDB.open('leerlingenportaal', 1);
+		databaseRequest.onupgradeneeded = e => e.target.result.createObjectStore('cards', { keyPath:'id', autoIncrement:true });
+		let database;
+		let links = [];
+		let activeCategory = 'Alle';
+		const list = document.querySelector('#links'), dialog = document.querySelector('#linkDialog');
+		const settingsButton = document.querySelector('#settingsButton');
+		const settingsMenu = document.querySelector('#settingsMenu');
+		const themeToggle = document.querySelector('#themeToggle');
+		const searchInput = document.querySelector('#searchInput'), filters = document.querySelector('#filters');
+		const todoKey = 'leerlingenportaal-todos', nameKey = 'leerlingenportaal-name';
+		const googleSyncEnabledKey = 'leerlingenportaal-google-sync-enabled';
+		const localUpdatedAtKey = 'leerlingenportaal-local-updated-at', lastSyncedAtKey = 'leerlingenportaal-last-synced-at';
+		const googleClientId = document.querySelector('meta[name="google-oauth-client-id"]').content.trim();
+		const googleSyncStatus = document.querySelector('#googleSyncStatus'), googleSyncButton = document.querySelector('#googleSyncButton');
+		let googleAccessToken = null, googleScriptPromise = null, syncIntervalId = null, syncDebounceId = null;
+		let syncState = localStorage.getItem(googleSyncEnabledKey) === 'true' ? 'needs-reconnect' : 'disconnected';
+		let isSyncReady = false, isApplyingRemote = false, syncInFlight = false, syncQueued = false, lastDriveModifiedTime = '';
+		let syncError = '';
+		let todos = JSON.parse(localStorage.getItem(todoKey) || '[]');
+		function markLocalChanged() {
+			if (isApplyingRemote) return;
+			localStorage.setItem(localUpdatedAtKey, new Date().toISOString());
+			if (googleAccessToken && isSyncReady) scheduleGoogleSync();
+		}
+		let storedName = localStorage.getItem(nameKey) || '';
+		document.querySelector('#studentName').value = storedName;
+		function getGreeting() { return storedName ? t('greetingNamed').replace('{name}', storedName) : t('greeting'); }
+		document.querySelector('#welcomeTitle').textContent = getGreeting();
+		document.querySelector('#dateText').textContent = new Intl.DateTimeFormat(language === 'nl' ? 'nl-NL' : 'en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }).format(new Date());
+		document.querySelector('#nameForm').onsubmit = event => { event.preventDefault(); const name = document.querySelector('#studentName').value.trim(); localStorage.setItem(nameKey, name); storedName = name; document.querySelector('#welcomeTitle').textContent = getGreeting(); markLocalChanged(); };
+		function setTheme(isDark) {
+			document.body.classList.toggle('dark', isDark);
+			themeToggle.textContent = isDark ? t('themeLight') : t('themeDark');
+			themeToggle.setAttribute('aria-pressed', String(isDark));
+		}
+		function toggleSettingsMenu(forceOpen) {
+			const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : settingsMenu.hidden;
+			settingsMenu.hidden = !shouldOpen;
+			settingsButton.setAttribute('aria-expanded', String(shouldOpen));
+		}
+		function renderRoute() {
+			const showPrivacy = window.location.hash === '#privacy-policy';
+			document.querySelector('#appMain').hidden = showPrivacy;
+			document.querySelector('#privacyPage').hidden = !showPrivacy;
+			document.title = showPrivacy ? `${t('privacyTitle')} | Leerlingenportaal` : 'Leerlingenportaal';
+			toggleSettingsMenu(false);
+			if (showPrivacy) window.scrollTo(0, 0);
+		}
+		window.addEventListener('hashchange', renderRoute);
+		setTheme(localStorage.getItem(themeKey) === 'dark');
+		settingsButton.onclick = event => {
+			event.stopPropagation();
+			toggleSettingsMenu(settingsMenu.hidden);
+		};
+		document.addEventListener('click', event => {
+			if (!event.target.closest('.settings-wrapper')) toggleSettingsMenu(false);
+		});
+		themeToggle.onclick = () => { const isDark = !document.body.classList.contains('dark'); setTheme(isDark); localStorage.setItem(themeKey, isDark ? 'dark' : 'light'); markLocalChanged(); toggleSettingsMenu(false); };
+		document.querySelector('#languageSelect').onchange = event => { setLanguage(event.target.value); markLocalChanged(); toggleSettingsMenu(false); };
+		document.querySelector('#exportButton').onclick = () => { const blob = new Blob([JSON.stringify({ version:1, theme:localStorage.getItem(themeKey) || 'light', language, links:links.map(({ name, url, category }) => ({ name, url, category:category || 'Overig' })) }, null, 2)], { type:'application/json' }); const anchor = document.createElement('a'); anchor.href = URL.createObjectURL(blob); anchor.download = 'leerlingenportaal-instellingen.json'; anchor.click(); URL.revokeObjectURL(anchor.href); toggleSettingsMenu(false); };
+		document.querySelector('#importButton').onclick = () => { document.querySelector('#importInput').click(); toggleSettingsMenu(false); };
+		document.querySelector('#privacyButton').onclick = () => { toggleSettingsMenu(false); window.location.hash = 'privacy-policy'; };
+		document.querySelector('#privacyBackButton').onclick = () => { window.location.hash = ''; };
+		function save() {
+			return new Promise((resolve, reject) => {
+				const transaction = database.transaction('cards', 'readwrite');
+				const store = transaction.objectStore('cards');
+				store.clear();
+				links.forEach(link => { const linkData = { ...link }; delete linkData.id; store.add(linkData); });
+				transaction.oncomplete = () => { resolve(); markLocalChanged(); };
+				transaction.onerror = () => reject(transaction.error);
+			});
+		}
+		function updateGoogleSyncUi() {
+			const statusText = {
+				disconnected: 'driveNotConnected',
+				'needs-reconnect': 'driveNeedsReconnect',
+				connecting: 'driveSyncing',
+				connected: 'driveConnected',
+				syncing: 'driveSyncing'
+			};
+			document.querySelector('#googleSyncTitle').textContent = t('driveTitle');
+			googleSyncStatus.textContent = syncState === 'error'
+				? t('driveError').replace('{error}', syncError)
+				: t(statusText[syncState] || 'driveNotConnected');
+			googleSyncButton.textContent = googleAccessToken
+				? t('driveDisconnect')
+				: syncState === 'needs-reconnect' ? t('driveReconnect') : t('driveConnect');
+			googleSyncButton.disabled = !isSyncReady || syncState === 'connecting' || syncState === 'syncing';
+		}
+		function loadGoogleIdentityServices() {
+			if (window.google && window.google.accounts && window.google.accounts.oauth2) return Promise.resolve();
+			if (googleScriptPromise) return googleScriptPromise;
+			googleScriptPromise = new Promise((resolve, reject) => {
+				const script = document.createElement('script');
+				script.src = 'https://accounts.google.com/gsi/client';
+				script.async = true;
+				script.onload = () => window.google && window.google.accounts && window.google.accounts.oauth2
+					? resolve()
+					: reject(new Error('Google Identity Services did not initialize.'));
+				script.onerror = () => reject(new Error('Could not load Google Identity Services.'));
+				document.head.appendChild(script);
+			});
+			return googleScriptPromise;
+		}
+		async function requestGoogleAccessToken(prompt) {
+			await loadGoogleIdentityServices();
+			return new Promise((resolve, reject) => {
+				const client = window.google.accounts.oauth2.initTokenClient({
+					client_id: googleClientId,
+					scope: 'https://www.googleapis.com/auth/drive.appdata',
+					callback: response => {
+						if (response.error) { reject(new Error(response.error_description || response.error)); return; }
+						if (!response.access_token) { reject(new Error('Google did not return an access token.')); return; }
+						googleAccessToken = response.access_token;
+						resolve(response);
+					},
+					error_callback: error => reject(new Error(error.message || 'Google authorization was cancelled.'))
+				});
+				client.requestAccessToken({ prompt });
+			});
+		}
+		async function driveFetch(url, options) {
+			const response = await fetch(url, {
+				...options,
+				headers: { ...(options && options.headers), Authorization: `Bearer ${googleAccessToken}` }
+			});
+			if (response.status === 401) {
+				googleAccessToken = null;
+				syncState = 'needs-reconnect';
+				stopGoogleSyncPolling();
+				updateGoogleSyncUi();
+			}
+			if (!response.ok) {
+				const details = (await response.text()).slice(0, 240);
+				throw new Error(`Google Drive (${response.status}): ${details || response.statusText}`);
+			}
+			return response;
+		}
+		async function findDriveBackup() {
+			const query = new URLSearchParams({
+				spaces: 'appDataFolder',
+				q: "name = 'leerlingenportaal-backup.json' and trashed = false",
+				fields: 'files(id,name,modifiedTime)',
+				pageSize: '10'
+			});
+			const response = await driveFetch(`https://www.googleapis.com/drive/v3/files?${query}`);
+			const result = await response.json();
+			const files = (result.files || []).sort((a, b) => Date.parse(b.modifiedTime || 0) - Date.parse(a.modifiedTime || 0));
+			return files[0] || null;
+		}
+		function validateDriveBackup(value) {
+			if (!value || value.version !== 1 || !value.data || typeof value.updatedAt !== 'string' || !Number.isFinite(Date.parse(value.updatedAt))) throw new Error('The Google Drive backup has an unsupported format.');
+			const data = value.data;
+			if (!Array.isArray(data.links) || data.links.some(link =>
+				!link || typeof link.name !== 'string' || !link.name.trim() || link.name.length > 40 ||
+				typeof link.url !== 'string' || !isWebLink(link) ||
+				(link.category !== undefined && typeof link.category !== 'string')
+			)) throw new Error('The Google Drive backup contains invalid links.');
+			if (!Array.isArray(data.todos) || data.todos.some(todo =>
+				!todo || typeof todo.text !== 'string' || todo.text.length > 80 ||
+				typeof todo.done !== 'boolean' || (todo.date !== undefined && (typeof todo.date !== 'string' || (todo.date && !/^\d{4}-\d{2}-\d{2}$/.test(todo.date))))
+			)) throw new Error('The Google Drive backup contains invalid planner items.');
+			if (typeof data.name !== 'string' || data.name.length > 28 ||
+				!['light', 'dark'].includes(data.theme) || !['nl', 'en'].includes(data.language)) {
+				throw new Error('The Google Drive backup contains invalid preferences.');
+			}
+			return {
+				version: 1,
+				updatedAt: new Date(value.updatedAt).toISOString(),
+				data: {
+					links: data.links.map(link => ({ name:link.name.trim(), url:link.url.trim(), category:link.category || 'Overig' })),
+					todos: data.todos.map(todo => ({ text:todo.text, date:todo.date || '', done:todo.done })),
+					name: data.name,
+					theme: data.theme,
+					language: data.language
+				}
+			};
+		}
+		async function readDriveBackup(file) {
+			const response = await driveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+			return validateDriveBackup(await response.json());
+		}
+		function createDriveBackup(updatedAt) {
+			return {
+				version: 1,
+				updatedAt,
+				data: {
+					links: links.map(({ name, url, category }) => ({ name, url, category:category || 'Overig' })),
+					todos: JSON.parse(localStorage.getItem(todoKey) || '[]'),
+					name: localStorage.getItem(nameKey) || '',
+					theme: localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light',
+					language: localStorage.getItem(languageKey) === 'en' ? 'en' : 'nl'
+				}
+			};
+		}
+		function hasCustomizedLocalData() {
+			const savedLinks = JSON.stringify(links.map(({ name, url, category }) => ({ name, url, category:category || 'Overig' })));
+			const defaultLinks = JSON.stringify(defaults.map(({ name, url, category }) => ({ name, url, category })));
+			return savedLinks !== defaultLinks || todos.length > 0 || Boolean(localStorage.getItem(nameKey)) ||
+				localStorage.getItem(themeKey) === 'dark' || localStorage.getItem(languageKey) === 'en';
+		}
+		async function applyDriveBackup(backup) {
+			isApplyingRemote = true;
+			try {
+				links = backup.data.links;
+				todos = backup.data.todos;
+				storedName = backup.data.name;
+				localStorage.setItem(todoKey, JSON.stringify(todos));
+				localStorage.setItem(nameKey, storedName);
+				localStorage.setItem(themeKey, backup.data.theme);
+				localStorage.setItem(languageKey, backup.data.language);
+				document.querySelector('#studentName').value = storedName;
+				setTheme(backup.data.theme === 'dark');
+				setLanguage(backup.data.language);
+				await save();
+				render();
+				localStorage.setItem(localUpdatedAtKey, backup.updatedAt);
+				localStorage.setItem(lastSyncedAtKey, backup.updatedAt);
+			} finally {
+				isApplyingRemote = false;
+			}
+		}
+		async function uploadDriveBackup(file, backup) {
+			const body = JSON.stringify(backup);
+			if (file) {
+				const response = await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(file.id)}?uploadType=media&fields=id,modifiedTime`, {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body
+				});
+				return response.json();
+			}
+			const form = new FormData();
+			form.append('metadata', new Blob([JSON.stringify({ name:'leerlingenportaal-backup.json', parents:['appDataFolder'] })], { type:'application/json' }));
+			form.append('file', new Blob([body], { type:'application/json' }), 'leerlingenportaal-backup.json');
+			const response = await driveFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {
+				method: 'POST',
+				body: form
+			});
+			return response.json();
+		}
+		function nextBackupTimestamp(remoteUpdatedAt) {
+			const localTime = Date.parse(localStorage.getItem(localUpdatedAtKey) || '') || 0;
+			const remoteTime = Date.parse(remoteUpdatedAt || '') || 0;
+			return new Date(Math.max(Date.now(), localTime, remoteTime + (remoteTime ? 1 : 0))).toISOString();
+		}
+		async function synchronizeGoogleDrive() {
+			if (!googleAccessToken || !isSyncReady) return;
+			if (syncInFlight) { syncQueued = true; return; }
+			syncInFlight = true;
+			syncState = 'syncing';
+			updateGoogleSyncUi();
+			try {
+				const file = await findDriveBackup();
+				if (!file) {
+					const backup = createDriveBackup(nextBackupTimestamp(''));
+					const savedFile = await uploadDriveBackup(null, backup);
+					localStorage.setItem(localUpdatedAtKey, backup.updatedAt);
+					localStorage.setItem(lastSyncedAtKey, backup.updatedAt);
+					lastDriveModifiedTime = savedFile.modifiedTime || '';
+				} else {
+					const driveChanged = file.modifiedTime !== lastDriveModifiedTime;
+					if (localStorage.getItem(lastSyncedAtKey) && !driveChanged) {
+						const localTime = Date.parse(localStorage.getItem(localUpdatedAtKey) || '') || 0;
+						const lastSyncTime = Date.parse(localStorage.getItem(lastSyncedAtKey) || '') || 0;
+						if (localTime <= lastSyncTime) return;
+					}
+					const remote = await readDriveBackup(file);
+					const remoteTime = Date.parse(remote.updatedAt);
+					const localTime = Date.parse(localStorage.getItem(localUpdatedAtKey) || '') || 0;
+					const lastSyncTime = Date.parse(localStorage.getItem(lastSyncedAtKey) || '') || 0;
+					const hasSyncHistory = Boolean(localStorage.getItem(lastSyncedAtKey));
+					const localWins = hasSyncHistory
+						? localTime > lastSyncTime && localTime > remoteTime
+						: hasCustomizedLocalData() && (!localTime || localTime > remoteTime);
+					if (localWins) {
+						const backup = createDriveBackup(nextBackupTimestamp(remote.updatedAt));
+						const savedFile = await uploadDriveBackup(file, backup);
+						localStorage.setItem(localUpdatedAtKey, backup.updatedAt);
+						localStorage.setItem(lastSyncedAtKey, backup.updatedAt);
+						lastDriveModifiedTime = savedFile.modifiedTime || '';
+					} else if (!hasSyncHistory || remoteTime > lastSyncTime || localTime > lastSyncTime) {
+						await applyDriveBackup(remote);
+						lastDriveModifiedTime = file.modifiedTime || '';
+					} else {
+						lastDriveModifiedTime = file.modifiedTime || '';
+					}
+				}
+				syncError = '';
+				syncState = 'connected';
+			} catch (error) {
+				syncError = error.message || String(error);
+				syncState = googleAccessToken ? 'error' : 'needs-reconnect';
+			} finally {
+				syncInFlight = false;
+				if (googleAccessToken && syncState === 'syncing') syncState = 'connected';
+				updateGoogleSyncUi();
+				if (syncQueued && googleAccessToken) {
+					syncQueued = false;
+					scheduleGoogleSync(0);
+				}
+			}
+		}
+		function scheduleGoogleSync(delay) {
+			clearTimeout(syncDebounceId);
+			syncDebounceId = setTimeout(synchronizeGoogleDrive, delay === undefined ? 800 : delay);
+		}
+		function stopGoogleSyncPolling() {
+			clearInterval(syncIntervalId);
+			syncIntervalId = null;
+		}
+		function startGoogleSyncPolling() {
+			stopGoogleSyncPolling();
+			syncIntervalId = setInterval(synchronizeGoogleDrive, 20000);
+		}
+		function disconnectGoogleSync() {
+			googleAccessToken = null;
+			stopGoogleSyncPolling();
+			clearTimeout(syncDebounceId);
+			localStorage.removeItem(googleSyncEnabledKey);
+			localStorage.removeItem(localUpdatedAtKey);
+			localStorage.removeItem(lastSyncedAtKey);
+			lastDriveModifiedTime = '';
+			syncError = '';
+			syncState = 'disconnected';
+			updateGoogleSyncUi();
+		}
+		googleSyncButton.onclick = async () => {
+			if (googleAccessToken) { disconnectGoogleSync(); return; }
+			if (!googleClientId) {
+				syncError = t('driveSetupMissing');
+				syncState = 'error';
+				updateGoogleSyncUi();
+				return;
+			}
+			syncState = 'connecting';
+			syncError = '';
+			updateGoogleSyncUi();
+			try {
+				await requestGoogleAccessToken(localStorage.getItem(googleSyncEnabledKey) === 'true' ? '' : 'consent');
+				await synchronizeGoogleDrive();
+				if (!googleAccessToken) return;
+				localStorage.setItem(googleSyncEnabledKey, 'true');
+				startGoogleSyncPolling();
+			} catch (error) {
+				syncError = error.message || String(error);
+				syncState = 'error';
+				updateGoogleSyncUi();
+			}
+		};
+		function render() {
+			const query = searchInput.value.trim().replace(/^\/(?:g|w|yt|m)\s+/i, '').toLowerCase();
+			const visibleLinks = links.map((link, index) => ({ link, index })).filter(({ link }) => {
+				const text = [link.name, link.url, link.category].filter(Boolean).join(' ').toLowerCase();
+				return (activeCategory === 'Alle' || (link.category || 'Overig') === activeCategory) && (!query || text.includes(query));
+			});
+			list.innerHTML = visibleLinks.length ? visibleLinks.map(({ link, index }) => {
+				const icon = `<img class="site-icon" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(new URL(link.url).hostname)}&sz=64" alt="" onerror="this.style.display='none'">`;
+				return `<article class="card" draggable="true" data-card-index="${index}"><button class="remove" data-remove="${index}" aria-label="${escapeHtml(`${link.name} ${t('remove')}`)}">×</button><h3>${icon}${escapeHtml(link.name)}</h3><span class="card-category">${escapeHtml(categoryLabel(link.category || 'Overig'))}</span><p>${escapeHtml(link.url)}</p><a class="open" href="${escapeAttr(link.url)}" target="_blank" rel="noopener">${t('open')}</a></article>`;
+			}).join('') : `<p class="empty">${t('noLinks')}</p>`;
+			renderFilters();
+		}
+		function renderFilters() {
+			const categories = ['Alle', ...new Set(links.map(link => link.category || 'Overig'))];
+			if (!categories.includes(activeCategory)) activeCategory = 'Alle';
+			filters.innerHTML = categories.map(category => `<button class="filter" type="button" data-category="${escapeAttr(category)}" aria-pressed="${String(category === activeCategory)}">${escapeHtml(categoryLabel(category))}</button>`).join('');
+		}
+		function escapeHtml(value) { return value.replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+		const escapeAttr = escapeHtml;
+		function getPrefixedSearchUrl(value) {
+			const match = value.trim().match(/^\/(g|w|yt|m)\s+(.+)$/i);
+			if (!match) return null;
+			const query = encodeURIComponent(match[2].trim());
+			if (!query) return null;
+			switch (match[1].toLowerCase()) {
+				case 'g': return `https://www.google.com/search?q=${query}`;
+				case 'w': return `https://en.wikipedia.org/w/index.php?search=${query}`;
+				case 'yt': return `https://www.youtube.com/results?search_query=${query}`;
+				case 'm': return `https://www.google.com/maps/search/?api=1&query=${query}`;
+				default: return null;
+			}
+		}
+		searchInput.form.onsubmit = event => {
+			const url = getPrefixedSearchUrl(searchInput.value);
+			if (!url) return;
+			event.preventDefault();
+			window.open(url, '_blank', 'noopener,noreferrer');
+		};
+		document.querySelector('#addButton').onclick = () => { document.querySelector('#linkForm').reset(); dialog.showModal(); document.querySelector('#name').focus(); };
+		document.querySelector('#cancel').onclick = () => dialog.close();
+		document.querySelector('#linkForm').onsubmit = e => { e.preventDefault(); links.push({name:document.querySelector('#name').value.trim(), url:document.querySelector('#url').value.trim(), category:document.querySelector('#category').value}); save(); render(); dialog.close(); };
+		list.onclick = e => { const button=e.target.closest('[data-remove]'); if (button && confirm(t('removeLink'))) { links.splice(button.dataset.remove,1); save(); render(); } };
+		let draggedCard = null, dragStartOrder = [];
+		list.ondragstart = e => {
+			draggedCard = e.target.closest('.card');
+			if (!draggedCard) return;
+			dragStartOrder = [...list.querySelectorAll('.card')].map(card => Number(card.dataset.cardIndex));
+			e.dataTransfer.effectAllowed = 'move';
+			e.dataTransfer.setData('text/plain', draggedCard.dataset.cardIndex);
+			draggedCard.classList.add('dragging');
+		};
+		list.ondragover = e => {
+			if (!draggedCard) return;
+			const target = e.target.closest('.card');
+			if (!target || target === draggedCard) return;
+			e.preventDefault();
+			e.dataTransfer.dropEffect = 'move';
+			const targetRect = target.getBoundingClientRect();
+			const draggedRect = draggedCard.getBoundingClientRect();
+			const sameRow = Math.abs(draggedRect.top - targetRect.top) < targetRect.height / 2;
+			const before = sameRow
+				? e.clientX < targetRect.left + targetRect.width / 2
+				: e.clientY < targetRect.top + targetRect.height / 2;
+			if (before && draggedCard.nextElementSibling !== target) list.insertBefore(draggedCard, target);
+			else if (!before && target.nextElementSibling !== draggedCard) list.insertBefore(draggedCard, target.nextElementSibling);
+		};
+		list.ondragend = () => {
+			if (!draggedCard) return;
+			draggedCard.classList.remove('dragging');
+			draggedCard = null;
+			const currentOrder = [...list.querySelectorAll('.card')].map(card => Number(card.dataset.cardIndex));
+			if (currentOrder.some((index, position) => index !== dragStartOrder[position])) {
+				const visibleSlots = [...dragStartOrder].sort((a, b) => a - b);
+				const reorderedLinks = currentOrder.map(index => links[index]);
+				visibleSlots.forEach((slot, position) => { links[slot] = reorderedLinks[position]; });
+				save();
+				render();
+			}
+			dragStartOrder = [];
+		};
+		filters.onclick = e => { const button = e.target.closest('[data-category]'); if (button) { activeCategory = button.dataset.category; render(); } };
+		searchInput.oninput = render;
+		document.querySelector('#importInput').onchange = async e => { const file = e.target.files[0]; if (!file) return; try { const data = JSON.parse(await file.text()); if (!Array.isArray(data.links) || data.links.some(link => { if (typeof link.name !== 'string' || typeof link.url !== 'string') return true; try { return !['http:', 'https:'].includes(new URL(link.url).protocol); } catch { return true; } })) throw new Error(); if (!confirm(t('replaceSettings'))) return; links = data.links.map(link => ({ name:link.name.trim(), url:link.url.trim(), category:link.category || 'Overig' })); if (data.theme === 'dark' || data.theme === 'light') { setTheme(data.theme === 'dark'); localStorage.setItem(themeKey, data.theme); } if (data.language === 'nl' || data.language === 'en') setLanguage(data.language); await save(); render(); } catch { alert(t('invalidSettings')); } finally { e.target.value = ''; } };
+		function isWebLink(link) {
+			if (!link || typeof link.url !== 'string') return false;
+			try { return ['http:', 'https:'].includes(new URL(link.url).protocol); } catch { return false; }
+		}
+		databaseRequest.onsuccess = e => { database = e.target.result; const request = database.transaction('cards').objectStore('cards').getAll(); request.onsuccess = () => { const saved = JSON.parse(localStorage.getItem(storageKey) || 'null'); const storedLinks = request.result.filter(isWebLink); links = storedLinks.length ? storedLinks : (saved || defaults).filter(isWebLink); render(); isSyncReady = true; updateGoogleSyncUi(); if (storedLinks.length !== request.result.length || (saved && !storedLinks.length)) save(); }; };
+		databaseRequest.onerror = () => { links = (JSON.parse(localStorage.getItem(storageKey) || 'null') || defaults).filter(isWebLink); render(); isSyncReady = true; updateGoogleSyncUi(); };
+		setLanguage(language);
+		renderRoute();
+	</script>
+</body>
+</html>
